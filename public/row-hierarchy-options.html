@@ -1,0 +1,989 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Communigram Row Hierarchy Options</title>
+    <style>
+      :root {
+        --bg: #edf2f7;
+        --surface: #ffffff;
+        --ink: #172233;
+        --muted: #637389;
+        --line: #d4e0eb;
+        --line-strong: #b8cde0;
+        --blue-top: #4f9dd1;
+        --blue-mid: #8cc3e4;
+        --blue-leaf: #cfe8f5;
+        --blue-single: #eef8fd;
+        --project: #dbe8f4;
+        --project-strong: #9fbfd8;
+        --wbs: #c7e4ed;
+        --wbs-strong: #79b7ca;
+        --task: #ffffff;
+        --milestone: #eef1f4;
+        --gate: #f2c75b;
+        --gate-soft: #fff2c8;
+        --focus: #2563eb;
+        --shadow: 0 14px 36px rgba(17, 31, 49, 0.09);
+        font-family:
+          Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+          sans-serif;
+        color: var(--ink);
+        background: var(--bg);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        padding: 28px;
+      }
+
+      main {
+        display: grid;
+        gap: 22px;
+        max-width: 1360px;
+        margin: 0 auto;
+      }
+
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+
+      h1 {
+        font-size: 26px;
+        line-height: 1.15;
+      }
+
+      h2 {
+        font-size: 18px;
+        line-height: 1.2;
+      }
+
+      p {
+        max-width: 900px;
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1.45;
+      }
+
+      .page-title {
+        display: grid;
+        gap: 8px;
+      }
+
+      .option {
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: var(--surface);
+        box-shadow: var(--shadow);
+      }
+
+      .option-copy {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        gap: 12px;
+        align-items: start;
+        padding: 18px 20px 12px;
+      }
+
+      .badge {
+        display: grid;
+        width: 32px;
+        height: 32px;
+        place-items: center;
+        border-radius: 9px;
+        background: #0f172a;
+        color: #ffffff;
+        font-size: 15px;
+        font-weight: 900;
+      }
+
+      .copy-stack {
+        display: grid;
+        gap: 4px;
+      }
+
+      .preview-scroll {
+        overflow-x: auto;
+        padding: 0 20px 20px;
+      }
+
+      .matrix {
+        --cw: 78px;
+        --left: 460px;
+        position: relative;
+        min-width: calc(var(--left) + 13 * var(--cw));
+        overflow: hidden;
+        border: 1px solid var(--line-strong);
+        background: #ffffff;
+      }
+
+      .head-grid {
+        display: grid;
+        grid-template-columns: var(--left) repeat(13, var(--cw));
+      }
+
+      .corner {
+        display: grid;
+        align-content: end;
+        height: 160px;
+        padding: 18px 22px;
+        border-right: 1px solid var(--line-strong);
+        border-bottom: 1px solid var(--line-strong);
+        background: #f8fbfd;
+      }
+
+      .corner strong {
+        font-size: 20px;
+        line-height: 1.1;
+      }
+
+      .top {
+        position: relative;
+        grid-column: 2 / -1;
+        height: 160px;
+        overflow: hidden;
+        border-bottom: 1px solid var(--line-strong);
+        background:
+          repeating-linear-gradient(
+            to right,
+            transparent 0,
+            transparent calc(var(--cw) - 1px),
+            rgba(13, 45, 70, 0.13) calc(var(--cw) - 1px),
+            rgba(13, 45, 70, 0.13) var(--cw)
+          ),
+          #fbfdff;
+      }
+
+      .hybrid-tab {
+        position: absolute;
+        bottom: 0;
+        display: flex;
+        align-items: flex-start;
+        gap: 9px;
+        padding: 11px 12px 0;
+        border: 1px solid rgba(25, 95, 144, 0.34);
+        border-bottom: 0;
+        border-radius: 15px 15px 0 0;
+        color: #112235;
+        font-size: 15px;
+        font-weight: 950;
+        line-height: 1.08;
+        white-space: nowrap;
+        box-shadow: 0 -1px 0 rgba(255, 255, 255, 0.54) inset;
+      }
+
+      .hybrid-tab.top-depth {
+        top: 12px;
+        z-index: 1;
+        background: var(--blue-top);
+        font-size: 16px;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.38);
+      }
+
+      .hybrid-tab.mid-depth {
+        top: 52px;
+        z-index: 2;
+        background: var(--blue-mid);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.46);
+      }
+
+      .hybrid-label {
+        position: relative;
+        z-index: 2;
+        display: block;
+        min-width: 0;
+        max-width: calc(100% - 34px);
+        overflow: hidden;
+        text-wrap: pretty;
+        white-space: normal;
+      }
+
+      .collapse {
+        display: inline-grid;
+        width: 22px;
+        height: 22px;
+        flex: 0 0 auto;
+        place-items: center;
+        border: 2px solid #ffffff;
+        border-radius: 7px;
+        background: rgba(255, 255, 255, 0.88);
+        color: #175d92;
+        font-size: 16px;
+        font-weight: 950;
+        line-height: 1;
+      }
+
+      .x1 {
+        left: calc(1 * var(--cw));
+      }
+
+      .x2 {
+        left: calc(2 * var(--cw));
+      }
+
+      .x5 {
+        left: calc(5 * var(--cw));
+      }
+
+      .x8 {
+        left: calc(8 * var(--cw));
+      }
+
+      .x11 {
+        left: calc(11 * var(--cw));
+      }
+
+      .w2 {
+        width: calc(2 * var(--cw));
+      }
+
+      .w3 {
+        width: calc(3 * var(--cw));
+      }
+
+      .w12 {
+        width: calc(12 * var(--cw));
+      }
+
+      .leaf-row {
+        position: absolute;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 5;
+        display: grid;
+        grid-template-columns: repeat(13, var(--cw));
+        height: 44px;
+      }
+
+      .leaf {
+        position: relative;
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        padding: 7px 6px 0;
+        overflow: hidden;
+        border: 1px solid rgba(25, 95, 144, 0.24);
+        border-top: 0;
+        border-bottom: 0;
+        border-radius: 11px 11px 0 0;
+        color: #142337;
+        font-size: 15px;
+        font-weight: 900;
+        line-height: 1;
+        text-shadow: 0 1px 0 rgba(255, 255, 255, 0.34);
+      }
+
+      .leaf::before {
+        position: absolute;
+        top: 0;
+        right: 7px;
+        left: 7px;
+        height: 1px;
+        background: rgba(255, 255, 255, 0.52);
+        content: "";
+      }
+
+      .leaf.single-fill {
+        background: var(--blue-single);
+      }
+
+      .leaf.top-fill {
+        background: var(--blue-top);
+      }
+
+      .leaf.mid-fill {
+        background: var(--blue-mid);
+      }
+
+      .leaf.leaf-fill {
+        background: var(--blue-leaf);
+      }
+
+      .leaf.selected {
+        z-index: 12;
+        border: 3px solid var(--focus);
+        border-bottom: 0;
+        background: #fff4bd;
+        box-shadow: 0 -1px 0 rgba(255, 255, 255, 0.52) inset;
+      }
+
+      .leaf.group-column {
+        padding: 0;
+        border: 0;
+        border-right: 1px solid rgba(49, 132, 193, 0.18);
+        border-radius: 0;
+        color: transparent;
+        text-shadow: none;
+      }
+
+      .leaf.group-column::before {
+        display: none;
+      }
+
+      .selected-column {
+        position: absolute;
+        top: 160px;
+        bottom: 0;
+        left: calc(var(--left) + 6 * var(--cw));
+        z-index: 9;
+        width: var(--cw);
+        border-right: 3px solid var(--focus);
+        border-bottom: 3px solid var(--focus);
+        border-left: 3px solid var(--focus);
+        border-radius: 0 0 7px 7px;
+        background: rgba(255, 244, 189, 0.34);
+        pointer-events: none;
+      }
+
+      .body-row {
+        position: relative;
+        display: grid;
+        grid-template-columns: var(--left) repeat(13, var(--cw));
+        min-height: 48px;
+      }
+
+      .body-row.project,
+      .body-row.wbs {
+        min-height: 54px;
+      }
+
+      .body-row.milestone {
+        min-height: 56px;
+      }
+
+      .row-head {
+        position: relative;
+        z-index: 2;
+        display: grid;
+        grid-template-columns: 32px minmax(0, 1fr);
+        gap: 10px;
+        align-items: center;
+        padding: 0 18px;
+        border-right: 1px solid var(--line-strong);
+        border-bottom: 1px solid var(--line);
+        background: #ffffff;
+      }
+
+      .row-icon {
+        display: grid;
+        width: 24px;
+        height: 24px;
+        place-items: center;
+        border-radius: 8px;
+        font-size: 12px;
+        font-weight: 950;
+        line-height: 1;
+      }
+
+      .row-copy {
+        display: grid;
+        gap: 2px;
+        min-width: 0;
+      }
+
+      .row-title {
+        overflow: hidden;
+        font-size: 16px;
+        font-weight: 850;
+        line-height: 1.15;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .row-subtitle {
+        overflow: hidden;
+        color: #5f7084;
+        font-size: 12px;
+        line-height: 1.2;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .cell {
+        position: relative;
+        z-index: 1;
+        min-height: inherit;
+        border-right: 1px solid rgba(49, 132, 193, 0.16);
+        border-bottom: 1px solid var(--line);
+      }
+
+      .cell.single-fill {
+        background: rgba(238, 248, 253, 0.7);
+      }
+
+      .cell.top-fill {
+        background: rgba(79, 157, 209, 0.42);
+      }
+
+      .cell.mid-fill {
+        background: rgba(140, 195, 228, 0.42);
+      }
+
+      .cell.leaf-fill {
+        background: rgba(207, 232, 245, 0.5);
+      }
+
+      .cell.selected {
+        background: transparent;
+        box-shadow: none;
+      }
+
+      .dot {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        z-index: 11;
+        width: 22px;
+        height: 22px;
+        transform: translate(-50%, -50%);
+        border-radius: 50%;
+        background: #0d1522;
+        box-shadow: 0 0 0 3px #ffffff;
+      }
+
+      .dot.small {
+        width: 13px;
+        height: 13px;
+      }
+
+      .gate-diamond {
+        display: inline-block;
+        width: 14px;
+        height: 14px;
+        transform: rotate(45deg);
+        border: 2px solid #ffffff;
+        border-radius: 3px;
+        background: #202938;
+        box-shadow: 0 0 0 2px rgba(215, 163, 38, 0.45);
+      }
+
+      .connector {
+        position: absolute;
+        top: 50%;
+        right: -1px;
+        left: -1px;
+        z-index: 4;
+        height: 3px;
+        transform: translateY(-50%);
+        background: rgba(13, 21, 34, 0.7);
+      }
+
+      .project .cell {
+        background-color: rgba(219, 232, 244, 0.64);
+      }
+
+      .wbs .cell {
+        background-color: rgba(199, 228, 237, 0.58);
+      }
+
+      .milestone .cell {
+        background-color: rgba(238, 241, 244, 0.86);
+      }
+
+      /* Option A: row tabs */
+      .option-a .project .row-head {
+        background: var(--project);
+        box-shadow: inset 6px 0 0 var(--project-strong);
+      }
+
+      .option-a .wbs .row-head {
+        padding-left: 36px;
+        background: var(--wbs);
+        box-shadow: inset 6px 0 0 var(--wbs-strong);
+      }
+
+      .option-a .task .row-head {
+        padding-left: 62px;
+      }
+
+      .option-a .milestone .row-head {
+        padding-left: 62px;
+        background: var(--milestone);
+        box-shadow:
+          inset 6px 0 0 var(--gate),
+          inset 0 -2px 0 rgba(215, 163, 38, 0.35);
+      }
+
+      .option-a .project .row-head::after,
+      .option-a .wbs .row-head::after {
+        position: absolute;
+        top: 8px;
+        right: -16px;
+        bottom: 8px;
+        z-index: -1;
+        width: 28px;
+        border-radius: 0 16px 16px 0;
+        background: inherit;
+        border: 1px solid rgba(98, 132, 158, 0.22);
+        border-left: 0;
+        content: "";
+      }
+
+      /* Option B: hierarchy spine */
+      .option-b .row-head {
+        grid-template-columns: 42px minmax(0, 1fr);
+      }
+
+      .option-b .row-icon {
+        background: #ffffff;
+      }
+
+      .option-b .project .row-head {
+        background: #edf4fa;
+      }
+
+      .option-b .wbs .row-head {
+        background: #f3fbfd;
+      }
+
+      .option-b .row-head::before {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        width: 4px;
+        border-radius: 999px;
+        content: "";
+      }
+
+      .option-b .project .row-head::before {
+        left: 24px;
+        background: var(--project-strong);
+      }
+
+      .option-b .wbs .row-head::before {
+        left: 42px;
+        background: var(--wbs-strong);
+      }
+
+      .option-b .task .row-head::before {
+        left: 60px;
+        background: #c9d6e3;
+      }
+
+      .option-b .milestone .row-head::before {
+        left: 60px;
+        background: var(--gate);
+      }
+
+      .option-b .wbs .row-head {
+        padding-left: 34px;
+      }
+
+      .option-b .task .row-head,
+      .option-b .milestone .row-head {
+        padding-left: 56px;
+      }
+
+      .option-b .milestone .row-head {
+        background: #f6f2e7;
+      }
+
+      /* Option C: envelope bands */
+      .option-c .project,
+      .option-c .wbs {
+        box-shadow: inset 0 -1px 0 rgba(80, 112, 137, 0.16);
+      }
+
+      .option-c .project .row-head,
+      .option-c .project .cell {
+        background: rgba(219, 232, 244, 0.86);
+      }
+
+      .option-c .wbs .row-head,
+      .option-c .wbs .cell {
+        background: rgba(199, 228, 237, 0.82);
+      }
+
+      .option-c .task .row-head {
+        padding-left: 58px;
+      }
+
+      .option-c .milestone .row-head,
+      .option-c .milestone .cell {
+        background:
+          linear-gradient(to bottom, rgba(242, 199, 91, 0.32) 0 4px, transparent 4px),
+          #eef1f4;
+      }
+
+      .option-c .milestone .row-head {
+        padding-left: 58px;
+      }
+
+      /* Option D: gate-forward */
+      .option-d .row-surface {
+        position: absolute;
+        z-index: 0;
+        pointer-events: none;
+      }
+
+      .option-d .project-surface {
+        top: 160px;
+        bottom: 0;
+        left: 8px;
+        width: calc(var(--left) - 8px);
+        border: 1px solid rgba(125, 155, 180, 0.32);
+        border-right: 0;
+        border-radius: 18px 0 0 18px;
+        background: rgba(234, 242, 248, 0.58);
+        box-shadow: inset 5px 0 0 rgba(159, 191, 216, 0.72);
+      }
+
+      .option-d .wbs-surface {
+        left: 34px;
+        width: calc(var(--left) - 34px);
+        border: 1px solid rgba(106, 160, 177, 0.34);
+        border-right: 0;
+        border-radius: 18px 0 0 18px;
+        background: rgba(232, 246, 250, 0.68);
+        box-shadow: inset 5px 0 0 rgba(121, 183, 202, 0.78);
+      }
+
+      .option-d .wbs-surface.one {
+        top: 214px;
+        height: 212px;
+      }
+
+      .option-d .wbs-surface.two {
+        top: 426px;
+        bottom: 0;
+      }
+
+      .option-d .row-head {
+        overflow: visible;
+        border-bottom-color: rgba(148, 163, 184, 0.2);
+        background: transparent;
+      }
+
+      .option-d .row-head::before {
+        position: absolute;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 0;
+        background: transparent;
+        content: "";
+      }
+
+      .option-d .row-icon,
+      .option-d .row-copy {
+        position: relative;
+        z-index: 2;
+      }
+
+      .option-d .project .row-head {
+        padding-left: 50px;
+      }
+
+      .option-d .wbs .row-head {
+        padding-left: 72px;
+      }
+
+      .option-d .task .row-head {
+        padding-left: 106px;
+      }
+
+      .option-d .milestone {
+        min-height: 62px;
+      }
+
+      .option-d .milestone .row-head {
+        padding-left: 106px;
+        color: #111827;
+      }
+
+      .option-d .milestone .row-head::before {
+        left: 68px;
+        border-left: 5px solid var(--gate);
+        background:
+          linear-gradient(90deg, rgba(242, 199, 91, 0.42), rgba(238, 241, 244, 0.96) 120px),
+          #eef1f4;
+      }
+
+      .option-d .milestone .row-head::after {
+        position: absolute;
+        right: 16px;
+        bottom: 7px;
+        left: 106px;
+        height: 3px;
+        z-index: 1;
+        border-radius: 999px;
+        background: var(--gate);
+        content: "";
+      }
+
+      .option-d .milestone .cell {
+        background:
+          linear-gradient(to bottom, transparent calc(50% - 1px), rgba(215, 163, 38, 0.82) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)),
+          rgba(238, 241, 244, 0.88);
+      }
+
+      @media (max-width: 760px) {
+        body {
+          padding: 16px;
+        }
+
+        .option-copy {
+          grid-template-columns: 1fr;
+        }
+
+        .matrix {
+          --left: 430px;
+          --cw: 64px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <section class="page-title" aria-labelledby="page-title">
+        <h1 id="page-title">Communigram row hierarchy options</h1>
+        <p>
+          Four directions for extending the finalized column-tab language into the row side of the
+          Communigram. Each preview keeps the same owner tabs and explores how project, WBS, task,
+          and milestone gate rows could read as one coherent system.
+        </p>
+      </section>
+      <div id="options"></div>
+    </main>
+
+    <script>
+      const columns = [
+        ["single-fill", "ADMIN"],
+        ["top-fill group-column", ""],
+        ["mid-fill group-column", ""],
+        ["leaf-fill", "EL"],
+        ["leaf-fill", "MK"],
+        ["mid-fill group-column", ""],
+        ["selected", "SN"],
+        ["leaf-fill", "NW"],
+        ["mid-fill group-column", ""],
+        ["leaf-fill", "PQ"],
+        ["leaf-fill", "TW"],
+        ["mid-fill group-column", ""],
+        ["leaf-fill", "MM"],
+      ];
+
+      const cellClasses = [
+        "single-fill",
+        "top-fill",
+        "mid-fill",
+        "leaf-fill",
+        "leaf-fill",
+        "mid-fill",
+        "selected",
+        "leaf-fill",
+        "mid-fill",
+        "leaf-fill",
+        "leaf-fill",
+        "mid-fill",
+        "leaf-fill",
+      ];
+
+      const rows = [
+        {
+          kind: "project",
+          icon: "-",
+          title: "ABC - Autonomous Sensor Platform",
+          subtitle: "Project",
+          markers: [],
+        },
+        {
+          kind: "wbs",
+          icon: "-",
+          title: "1 - Concept & Requirements",
+          subtitle: "WBS / subproject",
+          markers: [[3, "small"]],
+        },
+        {
+          kind: "task",
+          icon: "",
+          title: "1.1 Stakeholder need register",
+          subtitle: "Capture mission needs",
+          markers: [[0, "large"], [6, "large"], [9, "small"]],
+          connector: true,
+        },
+        {
+          kind: "task",
+          icon: "",
+          title: "1.2 Concept baseline",
+          subtitle: "Define sensor platform concept",
+          markers: [[3, "small"], [4, "large"], [7, "small"]],
+          connector: true,
+        },
+        {
+          kind: "milestone",
+          icon: "gate",
+          title: "1.3 Concept gate approval",
+          subtitle: "Decision: continue, rework, or stop",
+          markers: [[6, "large"], [9, "small"], [10, "small"]],
+          connector: true,
+        },
+        {
+          kind: "wbs",
+          icon: "-",
+          title: "2 - Architecture & Design",
+          subtitle: "WBS / subproject",
+          markers: [],
+        },
+        {
+          kind: "task",
+          icon: "",
+          title: "2.1 Architecture document",
+          subtitle: "Create system architecture",
+          markers: [[4, "large"], [6, "small"], [8, "large"]],
+          connector: true,
+        },
+        {
+          kind: "milestone",
+          icon: "gate",
+          title: "2.3 Design package frozen",
+          subtitle: "Gate: design baseline decision",
+          markers: [[8, "large"], [11, "small"]],
+          connector: true,
+        },
+      ];
+
+      const options = [
+        {
+          key: "a",
+          title: "Row tabs with decision gates",
+          copy:
+            "Projects and WBS rows become lateral tabs, echoing the column tabs. Tasks stay quiet and readable. Milestones become gate tabs with an amber decision edge and diamond marker.",
+          className: "option-a",
+        },
+        {
+          key: "b",
+          title: "Hierarchy spine with gate markers",
+          copy:
+            "A clean nested spine communicates project depth without heavy banding. It is compact and operational, with milestones marked as decision points on the same spine.",
+          className: "option-b",
+        },
+        {
+          key: "c",
+          title: "Envelope bands",
+          copy:
+            "Project and WBS rows form soft horizontal envelopes across the matrix, making each section feel gathered. Milestones are checkpoint bands that cross both labels and cells.",
+          className: "option-c",
+        },
+        {
+          key: "d",
+          title: "Gate-forward rows",
+          copy:
+            "This keeps the strong milestone gate treatment and adds layered row surfaces: project in the back, WBS tabs above it, and leaf rows contained inside the WBS surface.",
+          className: "option-d",
+        },
+      ];
+
+      function columnHeader() {
+        const leaves = columns
+          .map(([className, label]) => `<div class="leaf ${className}">${label}</div>`)
+          .join("");
+        return `
+          <div class="head-grid">
+            <div class="corner"><strong>Deliverables / owners</strong></div>
+            <div class="top">
+              <div class="hybrid-tab top-depth x1 w12">
+                <span class="collapse">-</span><span class="hybrid-label">ORION - Orion Program</span>
+              </div>
+              <div class="hybrid-tab mid-depth x2 w3">
+                <span class="collapse">-</span><span class="hybrid-label">RND - Research and Development</span>
+              </div>
+              <div class="hybrid-tab mid-depth x5 w3">
+                <span class="collapse">-</span><span class="hybrid-label">SW - Software</span>
+              </div>
+              <div class="hybrid-tab mid-depth x8 w3">
+                <span class="collapse">-</span><span class="hybrid-label">VER - Verification</span>
+              </div>
+              <div class="hybrid-tab mid-depth x11 w2">
+                <span class="collapse">-</span><span class="hybrid-label">PMO</span>
+              </div>
+              <div class="leaf-row" aria-hidden="true">${leaves}</div>
+            </div>
+          </div>`;
+      }
+
+      function rowIcon(row) {
+        if (row.icon === "gate") {
+          return '<span class="row-icon"><span class="gate-diamond"></span></span>';
+        }
+        if (row.icon) {
+          return `<span class="row-icon">${row.icon}</span>`;
+        }
+        return '<span class="row-icon"></span>';
+      }
+
+      function rowCells(row) {
+        return cellClasses
+          .map((className, index) => {
+            const marker = row.markers.find(([columnIndex]) => columnIndex === index);
+            const dot = marker ? `<span class="dot ${marker[1] === "small" ? "small" : ""}"></span>` : "";
+            const line = row.connector && index >= 3 && index <= 10 ? '<span class="connector"></span>' : "";
+            return `<div class="cell ${className}">${line}${dot}</div>`;
+          })
+          .join("");
+      }
+
+      function bodyRows() {
+        return rows
+          .map(
+            (row) => `
+              <div class="body-row ${row.kind}">
+                <div class="row-head">
+                  ${rowIcon(row)}
+                  <div class="row-copy">
+                    <div class="row-title">${row.title}</div>
+                    <div class="row-subtitle">${row.subtitle}</div>
+                  </div>
+                </div>
+                ${rowCells(row)}
+              </div>`,
+          )
+          .join("");
+      }
+
+      function rowSurfaces(option) {
+        if (option.className !== "option-d") {
+          return "";
+        }
+        return `
+          <div class="row-surface project-surface" aria-hidden="true"></div>
+          <div class="row-surface wbs-surface one" aria-hidden="true"></div>
+          <div class="row-surface wbs-surface two" aria-hidden="true"></div>`;
+      }
+
+      function optionMarkup(option) {
+        return `
+          <section class="option ${option.className}" aria-labelledby="option-${option.key}-title">
+            <div class="option-copy">
+              <div class="badge">${option.key.toUpperCase()}</div>
+              <div class="copy-stack">
+                <h2 id="option-${option.key}-title">${option.title}</h2>
+                <p>${option.copy}</p>
+              </div>
+            </div>
+            <div class="preview-scroll">
+              <div class="matrix">
+                <div class="selected-column" aria-hidden="true"></div>
+                ${rowSurfaces(option)}
+                ${columnHeader()}
+                ${bodyRows()}
+              </div>
+            </div>
+          </section>`;
+      }
+
+      document.getElementById("options").innerHTML = options.map(optionMarkup).join("");
+    </script>
+  </body>
+</html>

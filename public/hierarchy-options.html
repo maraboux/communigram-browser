@@ -1,0 +1,647 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Communigram Column Hierarchy Options</title>
+    <style>
+      :root {
+        --bg: #eef2f6;
+        --surface: #ffffff;
+        --line: #d7e0ea;
+        --line-strong: #bfd1e2;
+        --text: #182230;
+        --muted: #657487;
+        --blue-0: #5aa4d8;
+        --blue-1: #9bcceb;
+        --blue-2: #d6ecf7;
+        --blue-3: #edf7fc;
+        --blue-line: #3388c7;
+        --green-0: #9fca2f;
+        --selected: #fff4c7;
+        font-family:
+          Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+          sans-serif;
+        color: var(--text);
+        background: var(--bg);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        padding: 28px;
+      }
+
+      main {
+        display: grid;
+        gap: 20px;
+        max-width: 1440px;
+        margin: 0 auto;
+      }
+
+      header {
+        display: grid;
+        gap: 8px;
+      }
+
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+
+      h1 {
+        font-size: 24px;
+        line-height: 1.2;
+      }
+
+      h2 {
+        font-size: 15px;
+        line-height: 1.25;
+      }
+
+      p {
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.45;
+      }
+
+      .options {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+      }
+
+      .option {
+        display: grid;
+        gap: 12px;
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--surface);
+      }
+
+      .option-text {
+        display: grid;
+        gap: 5px;
+        padding: 14px 16px 0;
+      }
+
+      .tag {
+        width: max-content;
+        padding: 3px 7px;
+        border-radius: 999px;
+        background: #eff6ff;
+        color: #1d4ed8;
+        font-size: 11px;
+        font-weight: 800;
+      }
+
+      .preview-scroll {
+        overflow-x: auto;
+        padding: 0 16px 16px;
+      }
+
+      .matrix {
+        display: grid;
+        min-width: 880px;
+        border: 1px solid var(--line-strong);
+        background: #ffffff;
+      }
+
+      .matrix.with-row-head {
+        grid-template-columns: 210px repeat(13, 56px);
+      }
+
+      .matrix.compact {
+        grid-template-columns: 210px repeat(13, 50px);
+      }
+
+      .corner {
+        display: grid;
+        align-content: end;
+        min-height: 116px;
+        padding: 16px;
+        border-right: 1px solid var(--line-strong);
+        border-bottom: 1px solid var(--line-strong);
+        background: #f8fafc;
+      }
+
+      .corner strong {
+        font-size: 16px;
+      }
+
+      .header-area {
+        position: relative;
+        display: grid;
+        grid-column: span 13;
+        min-height: 116px;
+        overflow: hidden;
+        background:
+          linear-gradient(to right, rgba(51, 136, 199, 0.08) 1px, transparent 1px) 0 0 / 56px 100%,
+          #fbfdff;
+      }
+
+      .compact .header-area {
+        background:
+          linear-gradient(to right, rgba(51, 136, 199, 0.08) 1px, transparent 1px) 0 0 / 50px 100%,
+          #fbfdff;
+      }
+
+      .leaf-row {
+        position: absolute;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        display: grid;
+        grid-template-columns: repeat(13, 56px);
+        height: 38px;
+      }
+
+      .compact .leaf-row {
+        grid-template-columns: repeat(13, 50px);
+      }
+
+      .leaf {
+        display: grid;
+        place-items: center;
+        border-right: 1px solid rgba(51, 136, 199, 0.22);
+        border-top: 1px solid rgba(51, 136, 199, 0.2);
+        color: #142234;
+        font-size: 12px;
+        font-weight: 850;
+      }
+
+      .leaf.parent-0 {
+        background: var(--blue-0);
+      }
+
+      .leaf.parent-1 {
+        background: var(--blue-1);
+      }
+
+      .leaf.child {
+        background: var(--blue-2);
+      }
+
+      .leaf.single {
+        background: var(--blue-3);
+      }
+
+      .leaf.selected {
+        box-shadow: inset 0 0 0 2px #2563eb;
+        background: var(--selected);
+      }
+
+      .span {
+        position: absolute;
+        display: flex;
+        align-items: center;
+        min-width: 42px;
+        height: 22px;
+        padding: 0 8px 0 30px;
+        border-radius: 6px;
+        color: #10263a;
+        font-size: 12px;
+        font-weight: 850;
+        line-height: 1;
+        white-space: nowrap;
+      }
+
+      .span .toggle {
+        position: absolute;
+        left: 6px;
+        display: grid;
+        width: 16px;
+        height: 16px;
+        place-items: center;
+        border: 1px solid #3388c7;
+        border-radius: 5px;
+        background: #ffffff;
+        color: #1f6ea6;
+        font-weight: 900;
+      }
+
+      .span.top {
+        top: 8px;
+        background: var(--blue-0);
+        box-shadow: inset 0 0 0 1px rgba(31, 110, 166, 0.35);
+      }
+
+      .span.sub {
+        top: 43px;
+        height: 18px;
+        background: var(--blue-1);
+        font-size: 11px;
+      }
+
+      .span.sub .toggle {
+        width: 15px;
+        height: 15px;
+      }
+
+      .span.rnd {
+        left: 112px;
+        width: 168px;
+      }
+
+      .span.sw {
+        left: 280px;
+        width: 168px;
+      }
+
+      .span.ver {
+        left: 448px;
+        width: 168px;
+      }
+
+      .span.pmo {
+        left: 616px;
+        width: 112px;
+      }
+
+      .span.orion {
+        left: 56px;
+        width: 672px;
+      }
+
+      .compact .span.rnd {
+        left: 100px;
+        width: 150px;
+      }
+
+      .compact .span.sw {
+        left: 250px;
+        width: 150px;
+      }
+
+      .compact .span.ver {
+        left: 400px;
+        width: 150px;
+      }
+
+      .compact .span.pmo {
+        left: 550px;
+        width: 100px;
+      }
+
+      .compact .span.orion {
+        left: 50px;
+        width: 600px;
+      }
+
+      .body-row {
+        display: contents;
+      }
+
+      .row-head {
+        min-height: 38px;
+        padding: 9px 12px;
+        border-right: 1px solid var(--line-strong);
+        border-bottom: 1px solid var(--line);
+        background: #ffffff;
+        font-size: 13px;
+        font-weight: 650;
+      }
+
+      .row-head.group {
+        background: #e8eef5;
+      }
+
+      .cell {
+        position: relative;
+        min-height: 38px;
+        border-right: 1px solid rgba(51, 136, 199, 0.14);
+        border-bottom: 1px solid var(--line);
+      }
+
+      .cell.p0 {
+        background: rgba(90, 164, 216, 0.42);
+      }
+
+      .cell.p1 {
+        background: rgba(155, 204, 235, 0.34);
+      }
+
+      .cell.child {
+        background: rgba(214, 236, 247, 0.42);
+      }
+
+      .cell.single {
+        background: rgba(237, 247, 252, 0.72);
+      }
+
+      .dot,
+      .ring {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 13px;
+        height: 13px;
+        transform: translate(-50%, -50%);
+        border-radius: 999px;
+      }
+
+      .dot {
+        background: #111827;
+        box-shadow: 0 0 0 2px #ffffff;
+      }
+
+      .ring {
+        border: 2px solid #111827;
+        background: #ffffff;
+      }
+
+      .rail-tree {
+        position: absolute;
+        inset: 8px 8px 42px;
+        display: grid;
+        grid-template-columns: repeat(13, 1fr);
+        pointer-events: none;
+      }
+
+      .rail {
+        align-self: stretch;
+        width: 4px;
+        margin-inline: auto;
+        border-radius: 999px;
+      }
+
+      .rail.deep {
+        background: #3388c7;
+      }
+
+      .rail.mid {
+        background: #8fc7e7;
+      }
+
+      .rail.light {
+        background: #d8edf8;
+      }
+
+      .breadcrumb {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        display: flex;
+        overflow: hidden;
+        border: 1px solid rgba(51, 136, 199, 0.24);
+        border-radius: 999px;
+        background: #ffffff;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+        color: #174567;
+        font-size: 11px;
+        font-weight: 850;
+      }
+
+      .breadcrumb span {
+        padding: 5px 9px;
+        border-right: 1px solid rgba(51, 136, 199, 0.18);
+      }
+
+      .breadcrumb span:last-child {
+        border-right: 0;
+        background: #eff8fd;
+      }
+
+      .outline-band {
+        position: absolute;
+        border: 2px solid var(--blue-line);
+        border-bottom: 0;
+        border-radius: 12px 12px 0 0;
+      }
+
+      .outline-band.top {
+        top: 8px;
+        left: 56px;
+        width: 672px;
+        height: 70px;
+      }
+
+      .outline-band.rnd {
+        top: 35px;
+        left: 112px;
+        width: 168px;
+        height: 43px;
+      }
+
+      .outline-band.sw {
+        top: 35px;
+        left: 280px;
+        width: 168px;
+        height: 43px;
+      }
+
+      .outline-band.ver {
+        top: 35px;
+        left: 448px;
+        width: 168px;
+        height: 43px;
+      }
+
+      .outline-band.pmo {
+        top: 35px;
+        left: 616px;
+        width: 112px;
+        height: 43px;
+      }
+
+      .outline-band.blue-0 {
+        border-color: var(--blue-0);
+      }
+
+      .outline-band.blue-1 {
+        border-color: var(--blue-1);
+      }
+
+      .outline-label {
+        position: absolute;
+        top: -14px;
+        left: 24px;
+        min-width: 76px;
+        padding: 0 10px;
+        background: var(--blue-line);
+        border: 1px solid #ffffff;
+        border-radius: 6px;
+        color: #123a5a;
+        font-size: 18px;
+        font-weight: 900;
+        line-height: 26px;
+        text-align: center;
+      }
+
+      .outline-band.blue-0 .outline-label {
+        background: var(--blue-0);
+      }
+
+      .outline-band.blue-1 .outline-label {
+        background: var(--blue-1);
+      }
+
+      .notes {
+        display: grid;
+        gap: 7px;
+        padding: 0 16px 16px;
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.4;
+      }
+
+      .notes b {
+        color: var(--text);
+      }
+
+      @media (max-width: 1000px) {
+        body {
+          padding: 16px;
+        }
+
+        .options {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Column hierarchy design alternatives</h1>
+        <p>Four directions for making resource hierarchy readable without turning the Communigram matrix into a dense legend.</p>
+      </header>
+
+      <section class="options" aria-label="Hierarchy design alternatives">
+        <article class="option">
+          <div class="option-text">
+            <span class="tag">Recommended</span>
+            <h2>D. Outline wells with colored hierarchy tabs</h2>
+            <p>Keep Option D's open outline wells, but make each group name a colored tab that repeats its column shade.</p>
+          </div>
+          <div class="preview-scroll">
+            <div class="matrix with-row-head">
+              <div class="corner"><strong>Deliverables / owners</strong></div>
+              <div class="header-area">
+                <div class="outline-band top blue-0"><span class="outline-label">ORION</span></div>
+                <div class="outline-band rnd blue-1"><span class="outline-label">RND</span></div>
+                <div class="outline-band sw blue-1"><span class="outline-label">SW</span></div>
+                <div class="outline-band ver blue-1"><span class="outline-label">VER</span></div>
+                <div class="outline-band pmo blue-1"><span class="outline-label">PMO</span></div>
+                <div class="leaf-row">
+                  <div class="leaf single">ADMIN</div>
+                  <div class="leaf parent-0">ORION</div>
+                  <div class="leaf parent-1">RND</div>
+                  <div class="leaf child">EL</div>
+                  <div class="leaf child">MK</div>
+                  <div class="leaf parent-1">SW</div>
+                  <div class="leaf child selected">SN</div>
+                  <div class="leaf child">NW</div>
+                  <div class="leaf parent-1">VER</div>
+                  <div class="leaf child">PQ</div>
+                  <div class="leaf child">TW</div>
+                  <div class="leaf parent-1">PMO</div>
+                  <div class="leaf child">MM</div>
+                </div>
+              </div>
+              <div class="body-row">
+                <div class="row-head group">PROJECT ABC - ABC</div>
+                <div class="cell single"></div><div class="cell p0"></div><div class="cell p1"></div><div class="cell child"></div><div class="cell child"></div><div class="cell p1"></div><div class="cell child"></div><div class="cell child"></div><div class="cell p1"></div><div class="cell child"></div><div class="cell child"></div><div class="cell p1"></div><div class="cell child"></div>
+              </div>
+              <div class="body-row">
+                <div class="row-head">Task 1 - system</div>
+                <div class="cell single"><i class="dot"></i></div><div class="cell p0"></div><div class="cell p1"></div><div class="cell child"></div><div class="cell child"></div><div class="cell p1"></div><div class="cell child"><i class="dot"></i></div><div class="cell child"></div><div class="cell p1"></div><div class="cell child"></div><div class="cell child"></div><div class="cell p1"></div><div class="cell child"></div>
+              </div>
+            </div>
+          </div>
+          <div class="notes"><b>Why it works:</b> the outline wells show span, while the colored parent tabs and subtabs make the hierarchy immediately scannable.</div>
+        </article>
+
+        <article class="option">
+          <div class="option-text">
+            <span class="tag">Quietest</span>
+            <h2>B. Header bands, clean body</h2>
+            <p>Keep hierarchy in the header only. The matrix body stays nearly white, with just subtle boundaries.</p>
+          </div>
+          <div class="preview-scroll">
+            <div class="matrix with-row-head">
+              <div class="corner"><strong>Deliverables / owners</strong></div>
+              <div class="header-area">
+                <div class="span top orion"><span class="toggle">-</span>ORION</div>
+                <div class="span sub rnd"><span class="toggle">-</span>RND</div>
+                <div class="span sub sw"><span class="toggle">-</span>SW</div>
+                <div class="span sub ver"><span class="toggle">-</span>VER</div>
+                <div class="span sub pmo"><span class="toggle">-</span>PMO</div>
+                <div class="leaf-row">
+                  <div class="leaf single">ADMIN</div><div class="leaf parent-0">ORION</div><div class="leaf parent-1">RND</div><div class="leaf child">EL</div><div class="leaf child">MK</div><div class="leaf parent-1">SW</div><div class="leaf child selected">SN</div><div class="leaf child">NW</div><div class="leaf parent-1">VER</div><div class="leaf child">PQ</div><div class="leaf child">TW</div><div class="leaf parent-1">PMO</div><div class="leaf child">MM</div>
+                </div>
+              </div>
+              <div class="body-row">
+                <div class="row-head group">PROJECT ABC - ABC</div>
+                <div class="cell single"></div><div class="cell single"></div><div class="cell single"></div><div class="cell single"></div><div class="cell single"></div><div class="cell single"></div><div class="cell single"></div><div class="cell single"></div><div class="cell single"></div><div class="cell single"></div><div class="cell single"></div><div class="cell single"></div><div class="cell single"></div>
+              </div>
+              <div class="body-row">
+                <div class="row-head">Task 1 - system</div>
+                <div class="cell single"><i class="dot"></i></div><div class="cell single"></div><div class="cell single"></div><div class="cell single"></div><div class="cell single"></div><div class="cell single"></div><div class="cell single"><i class="dot"></i></div><div class="cell single"></div><div class="cell single"></div><div class="cell single"></div><div class="cell single"></div><div class="cell single"></div><div class="cell single"></div>
+              </div>
+            </div>
+          </div>
+          <div class="notes"><b>Tradeoff:</b> very readable dots and arrows, but less hierarchy remains visible once the user scrolls away from the header.</div>
+        </article>
+
+        <article class="option">
+          <div class="option-text">
+            <span class="tag">Most compact</span>
+            <h2>C. Parent rails with breadcrumb</h2>
+            <p>Replace span bars with small colored rails and a breadcrumb for the selected column.</p>
+          </div>
+          <div class="preview-scroll">
+            <div class="matrix compact">
+              <div class="corner"><strong>Deliverables / owners</strong></div>
+              <div class="header-area">
+                <div class="breadcrumb"><span>ORION</span><span>SW</span><span>SN</span></div>
+                <div class="rail-tree">
+                  <div class="rail light"></div><div class="rail deep"></div><div class="rail mid"></div><div class="rail light"></div><div class="rail light"></div><div class="rail mid"></div><div class="rail light"></div><div class="rail light"></div><div class="rail mid"></div><div class="rail light"></div><div class="rail light"></div><div class="rail mid"></div><div class="rail light"></div>
+                </div>
+                <div class="leaf-row">
+                  <div class="leaf single">ADMIN</div><div class="leaf parent-0">ORION</div><div class="leaf parent-1">RND</div><div class="leaf child">EL</div><div class="leaf child">MK</div><div class="leaf parent-1">SW</div><div class="leaf child selected">SN</div><div class="leaf child">NW</div><div class="leaf parent-1">VER</div><div class="leaf child">PQ</div><div class="leaf child">TW</div><div class="leaf parent-1">PMO</div><div class="leaf child">MM</div>
+                </div>
+              </div>
+              <div class="body-row">
+                <div class="row-head group">PROJECT ABC - ABC</div>
+                <div class="cell single"></div><div class="cell p0"></div><div class="cell p1"></div><div class="cell child"></div><div class="cell child"></div><div class="cell p1"></div><div class="cell child"></div><div class="cell child"></div><div class="cell p1"></div><div class="cell child"></div><div class="cell child"></div><div class="cell p1"></div><div class="cell child"></div>
+              </div>
+            </div>
+          </div>
+          <div class="notes"><b>Tradeoff:</b> calm and space-efficient, but users must rely more on selection/hover context to understand full group spans.</div>
+        </article>
+
+        <article class="option">
+          <div class="option-text">
+            <span class="tag">Diagram-like</span>
+            <h2>D. Outline group wells</h2>
+            <p>Show parentage as outlined wells instead of filled bars. This gives hierarchy without heavy color fills.</p>
+          </div>
+          <div class="preview-scroll">
+            <div class="matrix with-row-head">
+              <div class="corner"><strong>Deliverables / owners</strong></div>
+              <div class="header-area">
+                <div class="outline-band top"><span class="outline-label">ORION</span></div>
+                <div class="outline-band rnd"><span class="outline-label">RND</span></div>
+                <div class="outline-band sw"><span class="outline-label">SW</span></div>
+                <div class="leaf-row">
+                  <div class="leaf single">ADMIN</div><div class="leaf parent-0">ORION</div><div class="leaf parent-1">RND</div><div class="leaf child">EL</div><div class="leaf child">MK</div><div class="leaf parent-1">SW</div><div class="leaf child selected">SN</div><div class="leaf child">NW</div><div class="leaf parent-1">VER</div><div class="leaf child">PQ</div><div class="leaf child">TW</div><div class="leaf parent-1">PMO</div><div class="leaf child">MM</div>
+                </div>
+              </div>
+              <div class="body-row">
+                <div class="row-head group">PROJECT ABC - ABC</div>
+                <div class="cell single"></div><div class="cell single"></div><div class="cell single"></div><div class="cell single"></div><div class="cell single"></div><div class="cell single"></div><div class="cell single"></div><div class="cell single"></div><div class="cell single"></div><div class="cell single"></div><div class="cell single"></div><div class="cell single"></div><div class="cell single"></div>
+              </div>
+            </div>
+          </div>
+          <div class="notes"><b>Tradeoff:</b> very explicit grouping, but it may feel diagrammatic rather than spreadsheet-like.</div>
+        </article>
+      </section>
+    </main>
+  </body>
+</html>

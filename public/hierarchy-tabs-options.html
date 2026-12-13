@@ -1,0 +1,1237 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Communigram Tabbed Column Hierarchy Options</title>
+    <style>
+      :root {
+        --bg: #edf2f7;
+        --surface: #ffffff;
+        --ink: #172233;
+        --muted: #65748a;
+        --line: #d4e0eb;
+        --line-strong: #b8cde0;
+        --blue-top: #4f9dd1;
+        --blue-mid: #8cc3e4;
+        --blue-leaf: #cfe8f5;
+        --blue-single: #eef8fd;
+        --blue-rail: #2f86c6;
+        --green-top: #9ecb3b;
+        --green-leaf: #e6f2c3;
+        --yellow: #fff4bd;
+        --focus: #2563eb;
+        --shadow: 0 14px 36px rgba(17, 31, 49, 0.09);
+        font-family:
+          Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+          sans-serif;
+        color: var(--ink);
+        background: var(--bg);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        padding: 28px;
+      }
+
+      main {
+        display: grid;
+        gap: 22px;
+        max-width: 1320px;
+        margin: 0 auto;
+      }
+
+      .page-title {
+        display: grid;
+        gap: 8px;
+      }
+
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+
+      h1 {
+        font-size: 26px;
+        line-height: 1.15;
+        letter-spacing: 0;
+      }
+
+      h2 {
+        font-size: 18px;
+        line-height: 1.2;
+        letter-spacing: 0;
+      }
+
+      p {
+        max-width: 850px;
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1.45;
+      }
+
+      .option {
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: var(--surface);
+        box-shadow: var(--shadow);
+      }
+
+      .option-copy {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        gap: 12px;
+        align-items: start;
+        padding: 18px 20px 12px;
+      }
+
+      .badge {
+        display: grid;
+        width: 32px;
+        height: 32px;
+        place-items: center;
+        border-radius: 9px;
+        background: #0f172a;
+        color: #ffffff;
+        font-size: 15px;
+        font-weight: 900;
+      }
+
+      .copy-stack {
+        display: grid;
+        gap: 4px;
+      }
+
+      .preview-scroll {
+        overflow-x: auto;
+        padding: 0 20px 20px;
+      }
+
+      .matrix {
+        --cw: 64px;
+        --left: 420px;
+        display: grid;
+        min-width: calc(var(--left) + 13 * var(--cw));
+        grid-template-columns: var(--left) repeat(13, var(--cw));
+        border: 1px solid var(--line-strong);
+        background: #ffffff;
+      }
+
+      .corner {
+        display: grid;
+        align-content: end;
+        height: 150px;
+        padding: 18px 22px;
+        border-right: 1px solid var(--line-strong);
+        border-bottom: 1px solid var(--line-strong);
+        background: #f8fbfd;
+      }
+
+      .corner strong {
+        font-size: 20px;
+        line-height: 1.1;
+      }
+
+      .top {
+        position: relative;
+        grid-column: 2 / -1;
+        height: 150px;
+        overflow: hidden;
+        border-bottom: 1px solid var(--line-strong);
+        background:
+          repeating-linear-gradient(
+            to right,
+            transparent 0,
+            transparent calc(var(--cw) - 1px),
+            rgba(49, 132, 193, 0.22) calc(var(--cw) - 1px),
+            rgba(49, 132, 193, 0.22) var(--cw)
+          ),
+          #fbfdff;
+      }
+
+      .leaf-row {
+        position: absolute;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        display: grid;
+        grid-template-columns: repeat(13, var(--cw));
+        height: 48px;
+      }
+
+      .leaf {
+        display: grid;
+        place-items: center;
+        border-right: 1px solid rgba(49, 132, 193, 0.18);
+        border-top: 1px solid rgba(49, 132, 193, 0.2);
+        color: #142337;
+        font-size: 17px;
+        font-weight: 900;
+        letter-spacing: 0;
+      }
+
+      .top-fill {
+        background: var(--blue-top);
+      }
+
+      .mid-fill {
+        background: var(--blue-mid);
+      }
+
+      .leaf-fill {
+        background: var(--blue-leaf);
+      }
+
+      .single-fill {
+        background: var(--blue-single);
+      }
+
+      .role-fill {
+        background: var(--green-leaf);
+      }
+
+      .selected {
+        background: var(--yellow);
+        box-shadow: inset 0 0 0 3px var(--focus);
+      }
+
+      .project-row,
+      .task-row {
+        display: contents;
+      }
+
+      .row-head {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        min-height: 56px;
+        padding: 0 22px;
+        border-right: 1px solid var(--line-strong);
+        border-bottom: 1px solid var(--line);
+        font-size: 17px;
+        font-weight: 850;
+      }
+
+      .project-row .row-head {
+        background: #e6edf4;
+        font-size: 18px;
+      }
+
+      .cell {
+        position: relative;
+        min-height: 56px;
+        border-right: 1px solid rgba(49, 132, 193, 0.16);
+        border-bottom: 1px solid var(--line);
+      }
+
+      .cell.top-fill {
+        background: rgba(79, 157, 209, 0.48);
+      }
+
+      .cell.mid-fill {
+        background: rgba(140, 195, 228, 0.48);
+      }
+
+      .cell.leaf-fill {
+        background: rgba(207, 232, 245, 0.52);
+      }
+
+      .cell.single-fill {
+        background: rgba(238, 248, 253, 0.68);
+      }
+
+      .cell.role-fill {
+        background: rgba(230, 242, 195, 0.56);
+      }
+
+      .dot {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 24px;
+        height: 24px;
+        transform: translate(-50%, -50%);
+        border-radius: 50%;
+        background: #0d1522;
+        box-shadow: 0 0 0 3px #ffffff;
+      }
+
+      .small-dot {
+        width: 14px;
+        height: 14px;
+      }
+
+      .collapse {
+        display: inline-grid;
+        width: 22px;
+        height: 22px;
+        place-items: center;
+        border: 2px solid #ffffff;
+        border-radius: 7px;
+        background: rgba(255, 255, 255, 0.86);
+        color: #175d92;
+        font-size: 16px;
+        font-weight: 950;
+        line-height: 1;
+      }
+
+      .tab {
+        position: absolute;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        height: 36px;
+        padding: 0 14px;
+        color: #112235;
+        font-size: 16px;
+        font-weight: 950;
+        line-height: 1;
+        white-space: nowrap;
+      }
+
+      .tab.small {
+        height: 30px;
+        font-size: 14px;
+      }
+
+      .tab.tiny {
+        height: 26px;
+        font-size: 13px;
+      }
+
+      .tab-top {
+        background: var(--blue-top);
+      }
+
+      .tab-mid {
+        background: var(--blue-mid);
+      }
+
+      .tab-leaf {
+        background: var(--blue-leaf);
+      }
+
+      .tab-role {
+        background: var(--green-top);
+      }
+
+      .tab-shadow {
+        box-shadow: 0 9px 18px rgba(24, 72, 109, 0.13);
+      }
+
+      .x0 {
+        left: 0;
+      }
+
+      .x1 {
+        left: calc(1 * var(--cw));
+      }
+
+      .x2 {
+        left: calc(2 * var(--cw));
+      }
+
+      .x3 {
+        left: calc(3 * var(--cw));
+      }
+
+      .x5 {
+        left: calc(5 * var(--cw));
+      }
+
+      .x6 {
+        left: calc(6 * var(--cw));
+      }
+
+      .x8 {
+        left: calc(8 * var(--cw));
+      }
+
+      .x10 {
+        left: calc(10 * var(--cw));
+      }
+
+      .x11 {
+        left: calc(11 * var(--cw));
+      }
+
+      .w1 {
+        width: var(--cw);
+      }
+
+      .w2 {
+        width: calc(2 * var(--cw));
+      }
+
+      .w3 {
+        width: calc(3 * var(--cw));
+      }
+
+      .w5 {
+        width: calc(5 * var(--cw));
+      }
+
+      .w12 {
+        width: calc(12 * var(--cw));
+      }
+
+      .w13 {
+        width: calc(13 * var(--cw));
+      }
+
+      .sr-label {
+        position: absolute;
+        overflow: hidden;
+        width: 1px;
+        height: 1px;
+        clip: rect(0 0 0 0);
+      }
+
+      /* Target hybrid: overlapping tabs that become the colored column header */
+      .option-target .matrix {
+        --cw: 84px;
+        position: relative;
+      }
+
+      .option-target .corner,
+      .option-target .top {
+        height: 160px;
+      }
+
+      .option-target .top {
+        background:
+          repeating-linear-gradient(
+            to right,
+            transparent 0,
+            transparent calc(var(--cw) - 1px),
+            rgba(13, 45, 70, 0.13) calc(var(--cw) - 1px),
+            rgba(13, 45, 70, 0.13) var(--cw)
+          ),
+          #fbfdff;
+      }
+
+      .option-target .corner {
+        background: #f8fbfd;
+      }
+
+      .hybrid-tab {
+        position: absolute;
+        bottom: 0;
+        display: flex;
+        align-items: flex-start;
+        gap: 9px;
+        padding: 11px 12px 0;
+        border: 1px solid rgba(25, 95, 144, 0.34);
+        border-bottom: 0;
+        border-radius: 15px 15px 0 0;
+        color: #112235;
+        font-size: 15px;
+        font-weight: 950;
+        line-height: 1.08;
+        white-space: nowrap;
+        box-shadow: 0 -1px 0 rgba(255, 255, 255, 0.54) inset;
+      }
+
+      .hybrid-tab::after {
+        display: none;
+      }
+
+      .hybrid-tab.top-depth {
+        top: 12px;
+        z-index: 1;
+        background: var(--blue-top);
+        font-size: 16px;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.38);
+      }
+
+      .hybrid-tab.mid-depth {
+        top: 52px;
+        z-index: 2;
+        background: var(--blue-mid);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.46);
+      }
+
+      .hybrid-tab.mid-depth.child-first {
+        border-radius: 15px 15px 0 0;
+      }
+
+      .hybrid-tab.mid-depth.child-middle {
+        border-radius: 15px 15px 0 0;
+      }
+
+      .hybrid-tab.mid-depth.child-last {
+        border-radius: 15px 15px 0 0;
+      }
+
+      .hybrid-tab.single-depth {
+        top: 84px;
+        z-index: 3;
+        background: var(--blue-single);
+      }
+
+      .hybrid-tab.role-depth {
+        top: 84px;
+        z-index: 3;
+        background: var(--green-leaf);
+      }
+
+      .hybrid-label {
+        position: relative;
+        z-index: 2;
+        display: block;
+        min-width: 0;
+        max-width: calc(100% - 34px);
+        overflow: hidden;
+        text-wrap: pretty;
+        white-space: normal;
+      }
+
+      .option-target .leaf-row {
+        z-index: 5;
+        height: 44px;
+      }
+
+      .option-target .leaf {
+        position: relative;
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        padding: 7px 6px 0;
+        border: 1px solid rgba(25, 95, 144, 0.24);
+        border-bottom: 0;
+        border-radius: 11px 11px 0 0;
+        border-top: 0;
+        background: transparent;
+        font-size: 15px;
+        line-height: 1;
+        overflow: hidden;
+        text-shadow: 0 1px 0 rgba(255, 255, 255, 0.34);
+      }
+
+      .option-target .leaf::before {
+        position: absolute;
+        top: 0;
+        right: 7px;
+        left: 7px;
+        height: 1px;
+        background: rgba(255, 255, 255, 0.52);
+        content: "";
+      }
+
+      .option-target .leaf.single-fill {
+        background: var(--blue-single);
+      }
+
+      .option-target .leaf.top-fill {
+        background: var(--blue-top);
+      }
+
+      .option-target .leaf.mid-fill {
+        background: var(--blue-mid);
+      }
+
+      .option-target .leaf.leaf-fill {
+        background: var(--blue-leaf);
+      }
+
+      .option-target .leaf.selected {
+        background: var(--yellow);
+        z-index: 12;
+        border: 3px solid var(--focus);
+        border-bottom: 0;
+        box-shadow: 0 -1px 0 rgba(255, 255, 255, 0.52) inset;
+      }
+
+      .option-target .leaf.group-column {
+        padding: 0;
+        border: 0;
+        border-right: 1px solid rgba(49, 132, 193, 0.18);
+        border-radius: 0;
+        box-shadow: none;
+        color: transparent;
+        text-shadow: none;
+      }
+
+      .option-target .leaf.group-column::before {
+        display: none;
+      }
+
+      .option-target .cell.selected {
+        background: transparent;
+        box-shadow: none;
+      }
+
+      .option-target .dot {
+        z-index: 11;
+      }
+
+      .selected-column {
+        position: absolute;
+        top: 160px;
+        bottom: 0;
+        left: calc(var(--left) + 6 * var(--cw));
+        z-index: 9;
+        width: var(--cw);
+        border-right: 3px solid var(--focus);
+        border-bottom: 3px solid var(--focus);
+        border-left: 3px solid var(--focus);
+        border-radius: 0 0 7px 7px;
+        background: rgba(255, 244, 189, 0.34);
+        pointer-events: none;
+      }
+      }
+
+      /* Option A: overlapping folder tabs */
+      .option-a .top {
+        background:
+          linear-gradient(to bottom, transparent 0 101px, rgba(47, 134, 198, 0.35) 101px 103px, transparent 103px),
+          repeating-linear-gradient(
+            to right,
+            transparent 0,
+            transparent calc(var(--cw) - 1px),
+            rgba(49, 132, 193, 0.18) calc(var(--cw) - 1px),
+            rgba(49, 132, 193, 0.18) var(--cw)
+          ),
+          #fbfdff;
+      }
+
+      .folder-tab {
+        border: 1px solid rgba(31, 112, 170, 0.52);
+        border-bottom: 0;
+        border-radius: 12px 12px 0 0;
+      }
+
+      .folder-tab::after {
+        position: absolute;
+        right: 10px;
+        bottom: -1px;
+        left: 10px;
+        height: 1px;
+        background: inherit;
+        content: "";
+      }
+
+      .option-a .top-parent {
+        top: 16px;
+      }
+
+      .option-a .sub-parent {
+        top: 56px;
+      }
+
+      .option-a .leaf-tab {
+        top: 92px;
+        height: 28px;
+      }
+
+      /* Option B: index tabs with stepped depth */
+      .option-b .top {
+        background:
+          linear-gradient(to bottom, transparent 0 109px, rgba(47, 134, 198, 0.25) 109px 111px, transparent 111px),
+          repeating-linear-gradient(
+            to right,
+            transparent 0,
+            transparent calc(var(--cw) - 1px),
+            rgba(49, 132, 193, 0.15) calc(var(--cw) - 1px),
+            rgba(49, 132, 193, 0.15) var(--cw)
+          ),
+          #fbfdff;
+      }
+
+      .index-tab {
+        border: 1px solid rgba(29, 97, 145, 0.26);
+        border-bottom: 0;
+        border-radius: 12px 12px 0 0;
+        clip-path: polygon(0 100%, 0 18%, 8% 0, 100% 0, 100% 100%);
+      }
+
+      .option-b .top-parent {
+        top: 14px;
+      }
+
+      .option-b .sub-parent {
+        top: 48px;
+      }
+
+      .option-b .leaf-tab {
+        top: 82px;
+        height: 38px;
+      }
+
+      .option-b .depth-line {
+        position: absolute;
+        top: 120px;
+        height: 30px;
+        border-left: 2px solid rgba(47, 134, 198, 0.34);
+      }
+
+      /* Option C: docked tab strip */
+      .option-c .top {
+        padding-top: 10px;
+        background:
+          linear-gradient(to bottom, #f7fbfe 0 58px, #eef7fc 58px 96px, #ffffff 96px),
+          repeating-linear-gradient(
+            to right,
+            transparent 0,
+            transparent calc(var(--cw) - 1px),
+            rgba(49, 132, 193, 0.14) calc(var(--cw) - 1px),
+            rgba(49, 132, 193, 0.14) var(--cw)
+          );
+      }
+
+      .strip {
+        position: absolute;
+        display: grid;
+        align-items: stretch;
+        border: 1px solid rgba(47, 134, 198, 0.34);
+        border-radius: 11px;
+        background: rgba(255, 255, 255, 0.64);
+        box-shadow: 0 10px 20px rgba(27, 89, 135, 0.09);
+      }
+
+      .strip.top-strip {
+        top: 14px;
+        height: 34px;
+      }
+
+      .strip.sub-strip {
+        top: 56px;
+        height: 32px;
+      }
+
+      .strip .tab {
+        position: static;
+        width: auto;
+        height: auto;
+        border-right: 1px solid rgba(255, 255, 255, 0.7);
+        border-radius: 9px;
+      }
+
+      .strip.split-12 {
+        grid-template-columns: 1fr 1fr 1fr 1fr;
+      }
+
+      .strip.split-rnd {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .strip.split-sw {
+        grid-template-columns: 1fr 1fr 1fr;
+      }
+
+      .option-c .dock-line {
+        position: absolute;
+        top: 96px;
+        right: 0;
+        left: 0;
+        height: 2px;
+        background: rgba(47, 134, 198, 0.24);
+      }
+
+      /* Option D: stacked physical tabs */
+      .option-d .top {
+        background:
+          linear-gradient(to bottom, #fbfdff 0 36px, #f5fbff 36px 78px, #ffffff 78px),
+          repeating-linear-gradient(
+            to right,
+            transparent 0,
+            transparent calc(var(--cw) - 1px),
+            rgba(49, 132, 193, 0.17) calc(var(--cw) - 1px),
+            rgba(49, 132, 193, 0.17) var(--cw)
+          );
+      }
+
+      .stack-tab {
+        border: 1px solid rgba(31, 112, 170, 0.28);
+        border-bottom: 0;
+        border-radius: 14px 14px 0 0;
+      }
+
+      .stack-tab::before {
+        position: absolute;
+        top: -1px;
+        right: -13px;
+        width: 26px;
+        height: 35px;
+        border-top: 1px solid rgba(31, 112, 170, 0.28);
+        border-right: 1px solid rgba(31, 112, 170, 0.28);
+        border-radius: 0 14px 0 0;
+        background: inherit;
+        transform: skewX(18deg);
+        content: "";
+      }
+
+      .option-d .top-parent {
+        top: 15px;
+        z-index: 1;
+      }
+
+      .option-d .sub-parent {
+        top: 50px;
+        z-index: 2;
+      }
+
+      .option-d .leaf-tab {
+        top: 86px;
+        z-index: 3;
+        height: 34px;
+      }
+
+      .option-d .tab-label {
+        position: relative;
+        z-index: 4;
+      }
+
+      @media (max-width: 760px) {
+        body {
+          padding: 16px;
+        }
+
+        .option-copy {
+          grid-template-columns: 1fr;
+        }
+
+        .matrix {
+          --left: 360px;
+          --cw: 58px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <section class="page-title" aria-labelledby="page-title">
+        <h1 id="page-title">Tabbed column hierarchy options</h1>
+        <p>
+          A focused hybrid now appears first, followed by the previous four reference directions.
+          The hybrid treats each tab as the colored column group itself: the shape overlaps like a
+          physical tab and continues down into compact leaf tabs.
+        </p>
+      </section>
+
+      <section class="option option-target" aria-labelledby="option-target-title">
+        <div class="option-copy">
+          <div class="badge">★</div>
+          <div class="copy-stack">
+            <h2 id="option-target-title">Target hybrid: overlapping tab blocks</h2>
+            <p>
+              This combines A and D: the tabs overlap like stacked physical tabs, but each tab
+              continues in its own color all the way down to a final row of leaf tabs. Group tabs
+              use id and full name when the span has enough room, otherwise just the id.
+            </p>
+          </div>
+        </div>
+        <div class="preview-scroll">
+          <div class="matrix">
+            <div class="selected-column" aria-hidden="true"></div>
+            <div class="corner"><strong>Deliverables / owners</strong></div>
+            <div class="top">
+              <div class="hybrid-tab top-depth x1 w12">
+                <span class="collapse">-</span><span class="hybrid-label">ORION - Orion Program</span>
+              </div>
+              <div class="hybrid-tab mid-depth child-first x2 w3">
+                <span class="collapse">-</span><span class="hybrid-label">RND - Research and Development</span>
+              </div>
+              <div class="hybrid-tab mid-depth child-middle x5 w3">
+                <span class="collapse">-</span><span class="hybrid-label">SW - Software</span>
+              </div>
+              <div class="hybrid-tab mid-depth child-middle x8 w3">
+                <span class="collapse">-</span><span class="hybrid-label">VER - Verification</span>
+              </div>
+              <div class="hybrid-tab mid-depth child-last x11 w2">
+                <span class="collapse">-</span><span class="hybrid-label">PMO</span>
+              </div>
+              <div class="leaf-row" aria-hidden="true">
+                <div class="leaf single-fill">ADMIN</div>
+                <div class="leaf top-fill group-column"></div>
+                <div class="leaf mid-fill group-column"></div>
+                <div class="leaf leaf-fill">EL</div>
+                <div class="leaf leaf-fill">MK</div>
+                <div class="leaf mid-fill group-column"></div>
+                <div class="leaf selected">SN</div>
+                <div class="leaf leaf-fill">NW</div>
+                <div class="leaf mid-fill group-column"></div>
+                <div class="leaf leaf-fill">PQ</div>
+                <div class="leaf leaf-fill">TW</div>
+                <div class="leaf mid-fill group-column"></div>
+                <div class="leaf leaf-fill">MM</div>
+              </div>
+            </div>
+            <div class="project-row">
+              <div class="row-head">PROJECT ABC - ABC</div>
+              <div class="cell single-fill"></div>
+              <div class="cell top-fill"></div>
+              <div class="cell mid-fill"></div>
+              <div class="cell leaf-fill"></div>
+              <div class="cell leaf-fill"></div>
+              <div class="cell mid-fill"></div>
+              <div class="cell selected"></div>
+              <div class="cell leaf-fill"></div>
+              <div class="cell mid-fill"></div>
+              <div class="cell leaf-fill"></div>
+              <div class="cell leaf-fill"></div>
+              <div class="cell mid-fill"></div>
+              <div class="cell leaf-fill"></div>
+            </div>
+            <div class="task-row">
+              <div class="row-head">Task 1 - system</div>
+              <div class="cell single-fill"><span class="dot"></span></div>
+              <div class="cell top-fill"></div>
+              <div class="cell mid-fill"></div>
+              <div class="cell leaf-fill"></div>
+              <div class="cell leaf-fill"></div>
+              <div class="cell mid-fill"></div>
+              <div class="cell selected"><span class="dot"></span></div>
+              <div class="cell leaf-fill"></div>
+              <div class="cell mid-fill"></div>
+              <div class="cell leaf-fill"><span class="dot small-dot"></span></div>
+              <div class="cell leaf-fill"></div>
+              <div class="cell mid-fill"></div>
+              <div class="cell leaf-fill"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="option option-a" aria-labelledby="option-a-title">
+        <div class="option-copy">
+          <div class="badge">A</div>
+          <div class="copy-stack">
+            <h2 id="option-a-title">Folder tabs anchored to column spans</h2>
+            <p>
+              A familiar file-folder metaphor: parent tabs sit above child tabs, and each tab edge
+              lands exactly on its first and last covered column. Good for users who need the
+              hierarchy to be unmistakable at a glance.
+            </p>
+          </div>
+        </div>
+        <div class="preview-scroll">
+          <div class="matrix">
+            <div class="corner"><strong>Deliverables / owners</strong></div>
+            <div class="top">
+              <div class="tab folder-tab tab-top tab-shadow top-parent x1 w12">
+                <span class="collapse">-</span> ORION
+              </div>
+              <div class="tab folder-tab tab-mid tab-shadow sub-parent x2 w3 small">
+                <span class="collapse">-</span> RND
+              </div>
+              <div class="tab folder-tab tab-mid tab-shadow sub-parent x5 w3 small">
+                <span class="collapse">-</span> SW
+              </div>
+              <div class="tab folder-tab tab-mid tab-shadow sub-parent x8 w3 small">
+                <span class="collapse">-</span> VER
+              </div>
+              <div class="tab folder-tab tab-mid tab-shadow sub-parent x11 w2 small">
+                <span class="collapse">-</span> PMO
+              </div>
+              <div class="tab folder-tab tab-leaf leaf-tab x0 w1 tiny">ADMIN</div>
+              <div class="leaf-row" aria-hidden="true">
+                <div class="leaf single-fill">ADMIN</div>
+                <div class="leaf top-fill">ORION</div>
+                <div class="leaf mid-fill">RND</div>
+                <div class="leaf leaf-fill">EL</div>
+                <div class="leaf leaf-fill">MK</div>
+                <div class="leaf mid-fill">SW</div>
+                <div class="leaf selected">SN</div>
+                <div class="leaf leaf-fill">NW</div>
+                <div class="leaf mid-fill">VER</div>
+                <div class="leaf leaf-fill">PQ</div>
+                <div class="leaf leaf-fill">TW</div>
+                <div class="leaf mid-fill">PMO</div>
+                <div class="leaf leaf-fill">MM</div>
+              </div>
+            </div>
+            <div class="project-row">
+              <div class="row-head">PROJECT ABC - ABC</div>
+              <div class="cell single-fill"></div>
+              <div class="cell top-fill"></div>
+              <div class="cell mid-fill"></div>
+              <div class="cell leaf-fill"></div>
+              <div class="cell leaf-fill"></div>
+              <div class="cell mid-fill"></div>
+              <div class="cell selected"></div>
+              <div class="cell leaf-fill"></div>
+              <div class="cell mid-fill"></div>
+              <div class="cell leaf-fill"></div>
+              <div class="cell leaf-fill"></div>
+              <div class="cell mid-fill"></div>
+              <div class="cell leaf-fill"></div>
+            </div>
+            <div class="task-row">
+              <div class="row-head">Task 1 - system</div>
+              <div class="cell single-fill"><span class="dot"></span></div>
+              <div class="cell top-fill"></div>
+              <div class="cell mid-fill"></div>
+              <div class="cell leaf-fill"></div>
+              <div class="cell leaf-fill"></div>
+              <div class="cell mid-fill"></div>
+              <div class="cell selected"><span class="dot"></span></div>
+              <div class="cell leaf-fill"></div>
+              <div class="cell mid-fill"></div>
+              <div class="cell leaf-fill"><span class="dot small-dot"></span></div>
+              <div class="cell leaf-fill"></div>
+              <div class="cell mid-fill"></div>
+              <div class="cell leaf-fill"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="option option-b" aria-labelledby="option-b-title">
+        <div class="option-copy">
+          <div class="badge">B</div>
+          <div class="copy-stack">
+            <h2 id="option-b-title">Stepped index tabs</h2>
+            <p>
+              This uses the language of binder index tabs: each depth has its own vertical step,
+              so the eye can scan parent, child, and leaf levels without reading every label.
+              It is compact, but still reads as a tabbed control.
+            </p>
+          </div>
+        </div>
+        <div class="preview-scroll">
+          <div class="matrix">
+            <div class="corner"><strong>Deliverables / owners</strong></div>
+            <div class="top">
+              <div class="tab index-tab tab-top tab-shadow top-parent x1 w12">
+                <span class="collapse">-</span> ORION
+              </div>
+              <div class="tab index-tab tab-mid tab-shadow sub-parent x2 w3 small">
+                <span class="collapse">-</span> RND
+              </div>
+              <div class="tab index-tab tab-mid tab-shadow sub-parent x5 w3 small">
+                <span class="collapse">-</span> SW
+              </div>
+              <div class="tab index-tab tab-mid tab-shadow sub-parent x8 w3 small">
+                <span class="collapse">-</span> VER
+              </div>
+              <div class="tab index-tab tab-mid tab-shadow sub-parent x11 w2 small">
+                <span class="collapse">-</span> PMO
+              </div>
+              <div class="depth-line x1"></div>
+              <div class="depth-line x2"></div>
+              <div class="depth-line x5"></div>
+              <div class="depth-line x8"></div>
+              <div class="depth-line x10"></div>
+              <div class="leaf-row" aria-hidden="true">
+                <div class="leaf single-fill">ADMIN</div>
+                <div class="leaf top-fill">ORION</div>
+                <div class="leaf mid-fill">RND</div>
+                <div class="leaf leaf-fill">EL</div>
+                <div class="leaf leaf-fill">MK</div>
+                <div class="leaf mid-fill">SW</div>
+                <div class="leaf selected">SN</div>
+                <div class="leaf leaf-fill">NW</div>
+                <div class="leaf mid-fill">VER</div>
+                <div class="leaf leaf-fill">PQ</div>
+                <div class="leaf leaf-fill">TW</div>
+                <div class="leaf mid-fill">PMO</div>
+                <div class="leaf leaf-fill">MM</div>
+              </div>
+            </div>
+            <div class="project-row">
+              <div class="row-head">PROJECT ABC - ABC</div>
+              <div class="cell single-fill"></div>
+              <div class="cell top-fill"></div>
+              <div class="cell mid-fill"></div>
+              <div class="cell leaf-fill"></div>
+              <div class="cell leaf-fill"></div>
+              <div class="cell mid-fill"></div>
+              <div class="cell selected"></div>
+              <div class="cell leaf-fill"></div>
+              <div class="cell mid-fill"></div>
+              <div class="cell leaf-fill"></div>
+              <div class="cell leaf-fill"></div>
+              <div class="cell mid-fill"></div>
+              <div class="cell leaf-fill"></div>
+            </div>
+            <div class="task-row">
+              <div class="row-head">Task 1 - system</div>
+              <div class="cell single-fill"><span class="dot"></span></div>
+              <div class="cell top-fill"></div>
+              <div class="cell mid-fill"></div>
+              <div class="cell leaf-fill"></div>
+              <div class="cell leaf-fill"></div>
+              <div class="cell mid-fill"></div>
+              <div class="cell selected"><span class="dot"></span></div>
+              <div class="cell leaf-fill"></div>
+              <div class="cell mid-fill"></div>
+              <div class="cell leaf-fill"><span class="dot small-dot"></span></div>
+              <div class="cell leaf-fill"></div>
+              <div class="cell mid-fill"></div>
+              <div class="cell leaf-fill"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="option option-c" aria-labelledby="option-c-title">
+        <div class="option-copy">
+          <div class="badge">C</div>
+          <div class="copy-stack">
+            <h2 id="option-c-title">Docked tab strip</h2>
+            <p>
+              A calmer, application-like approach: parent tabs live in a top strip, child tabs in
+              a second strip, and the leaf columns remain compact below. This is the least busy
+              option while preserving a direct span-to-column relationship.
+            </p>
+          </div>
+        </div>
+        <div class="preview-scroll">
+          <div class="matrix">
+            <div class="corner"><strong>Deliverables / owners</strong></div>
+            <div class="top">
+              <div class="strip top-strip x1 w12">
+                <div class="tab tab-top"><span class="collapse">-</span> ORION</div>
+              </div>
+              <div class="strip sub-strip split-12 x2 w12">
+                <div class="tab tab-mid"><span class="collapse">-</span> RND</div>
+                <div class="tab tab-mid"><span class="collapse">-</span> SW</div>
+                <div class="tab tab-mid"><span class="collapse">-</span> VER</div>
+                <div class="tab tab-mid"><span class="collapse">-</span> PMO</div>
+              </div>
+              <div class="dock-line"></div>
+              <div class="leaf-row" aria-hidden="true">
+                <div class="leaf single-fill">ADMIN</div>
+                <div class="leaf top-fill">ORION</div>
+                <div class="leaf mid-fill">RND</div>
+                <div class="leaf leaf-fill">EL</div>
+                <div class="leaf leaf-fill">MK</div>
+                <div class="leaf mid-fill">SW</div>
+                <div class="leaf selected">SN</div>
+                <div class="leaf leaf-fill">NW</div>
+                <div class="leaf mid-fill">VER</div>
+                <div class="leaf leaf-fill">PQ</div>
+                <div class="leaf leaf-fill">TW</div>
+                <div class="leaf mid-fill">PMO</div>
+                <div class="leaf leaf-fill">MM</div>
+              </div>
+            </div>
+            <div class="project-row">
+              <div class="row-head">PROJECT ABC - ABC</div>
+              <div class="cell single-fill"></div>
+              <div class="cell top-fill"></div>
+              <div class="cell mid-fill"></div>
+              <div class="cell leaf-fill"></div>
+              <div class="cell leaf-fill"></div>
+              <div class="cell mid-fill"></div>
+              <div class="cell selected"></div>
+              <div class="cell leaf-fill"></div>
+              <div class="cell mid-fill"></div>
+              <div class="cell leaf-fill"></div>
+              <div class="cell leaf-fill"></div>
+              <div class="cell mid-fill"></div>
+              <div class="cell leaf-fill"></div>
+            </div>
+            <div class="task-row">
+              <div class="row-head">Task 1 - system</div>
+              <div class="cell single-fill"><span class="dot"></span></div>
+              <div class="cell top-fill"></div>
+              <div class="cell mid-fill"></div>
+              <div class="cell leaf-fill"></div>
+              <div class="cell leaf-fill"></div>
+              <div class="cell mid-fill"></div>
+              <div class="cell selected"><span class="dot"></span></div>
+              <div class="cell leaf-fill"></div>
+              <div class="cell mid-fill"></div>
+              <div class="cell leaf-fill"><span class="dot small-dot"></span></div>
+              <div class="cell leaf-fill"></div>
+              <div class="cell mid-fill"></div>
+              <div class="cell leaf-fill"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="option option-d" aria-labelledby="option-d-title">
+        <div class="option-copy">
+          <div class="badge">D</div>
+          <div class="copy-stack">
+            <h2 id="option-d-title">Stacked physical tabs</h2>
+            <p>
+              This leans fully into tabs as objects: each parent is a raised tab, child tabs sit
+              in front of it, and leaf columns form the final row. It has the strongest tab
+              affordance and could make collapse targets feel very obvious.
+            </p>
+          </div>
+        </div>
+        <div class="preview-scroll">
+          <div class="matrix">
+            <div class="corner"><strong>Deliverables / owners</strong></div>
+            <div class="top">
+              <div class="tab stack-tab tab-top tab-shadow top-parent x1 w12">
+                <span class="collapse">-</span><span class="tab-label">ORION</span>
+              </div>
+              <div class="tab stack-tab tab-mid tab-shadow sub-parent x2 w3 small">
+                <span class="collapse">-</span><span class="tab-label">RND</span>
+              </div>
+              <div class="tab stack-tab tab-mid tab-shadow sub-parent x5 w3 small">
+                <span class="collapse">-</span><span class="tab-label">SW</span>
+              </div>
+              <div class="tab stack-tab tab-mid tab-shadow sub-parent x8 w3 small">
+                <span class="collapse">-</span><span class="tab-label">VER</span>
+              </div>
+              <div class="tab stack-tab tab-mid tab-shadow sub-parent x11 w2 small">
+                <span class="collapse">-</span><span class="tab-label">PMO</span>
+              </div>
+              <div class="leaf-row" aria-hidden="true">
+                <div class="leaf single-fill">ADMIN</div>
+                <div class="leaf top-fill">ORION</div>
+                <div class="leaf mid-fill">RND</div>
+                <div class="leaf leaf-fill">EL</div>
+                <div class="leaf leaf-fill">MK</div>
+                <div class="leaf mid-fill">SW</div>
+                <div class="leaf selected">SN</div>
+                <div class="leaf leaf-fill">NW</div>
+                <div class="leaf mid-fill">VER</div>
+                <div class="leaf leaf-fill">PQ</div>
+                <div class="leaf leaf-fill">TW</div>
+                <div class="leaf mid-fill">PMO</div>
+                <div class="leaf leaf-fill">MM</div>
+              </div>
+            </div>
+            <div class="project-row">
+              <div class="row-head">PROJECT ABC - ABC</div>
+              <div class="cell single-fill"></div>
+              <div class="cell top-fill"></div>
+              <div class="cell mid-fill"></div>
+              <div class="cell leaf-fill"></div>
+              <div class="cell leaf-fill"></div>
+              <div class="cell mid-fill"></div>
+              <div class="cell selected"></div>
+              <div class="cell leaf-fill"></div>
+              <div class="cell mid-fill"></div>
+              <div class="cell leaf-fill"></div>
+              <div class="cell leaf-fill"></div>
+              <div class="cell mid-fill"></div>
+              <div class="cell leaf-fill"></div>
+            </div>
+            <div class="task-row">
+              <div class="row-head">Task 1 - system</div>
+              <div class="cell single-fill"><span class="dot"></span></div>
+              <div class="cell top-fill"></div>
+              <div class="cell mid-fill"></div>
+              <div class="cell leaf-fill"></div>
+              <div class="cell leaf-fill"></div>
+              <div class="cell mid-fill"></div>
+              <div class="cell selected"><span class="dot"></span></div>
+              <div class="cell leaf-fill"></div>
+              <div class="cell mid-fill"></div>
+              <div class="cell leaf-fill"><span class="dot small-dot"></span></div>
+              <div class="cell leaf-fill"></div>
+              <div class="cell mid-fill"></div>
+              <div class="cell leaf-fill"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
