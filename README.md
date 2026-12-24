@@ -49,4 +49,6 @@ npm run build
 
 ## License
 
-Communigram browser client is licensed under the GNU AGPL-3.0. Commercial licenses are available for organizations that can't use AGPL terms; contact Kenneth Brown.
+Copyright (C) 2026 ERMITE GmbH, Kehl, Germany.
+
+Communigram browser client is licensed under the GNU AGPL-3.0. Commercial licenses are available from ERMITE GmbH for organizations that can't use AGPL terms; contact Kenneth Brown.
