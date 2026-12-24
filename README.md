@@ -8,7 +8,7 @@ This repository is only that frontend. The original Communigram server is not pu
 
 ## Demo
 
-[communigram-demo.drkmb.com](https://communigram-demo.drkmb.com/) opens this client on a seeded project, Autonomous Sensor Platform R&D. The demo database resets every hour.
+[communigram-demo.drkmb.com](https://communigram-demo.drkmb.com/) opens this client on a seeded project, Autonomous Sensor Platform R&D. The demo database resets daily at 04:00 CET, so edits made in the demo disappear at the next daily reset.
 
 ## What the client does
 
@@ -46,3 +46,7 @@ npm run build
 | `src/domain` | The project, task, and validation types |
 | `src/fixtures` | Sample projects used when no server is connected |
 | `src/planning` | Gantt, workload, and progress views built from the same project |
+
+## License
+
+Communigram browser client is licensed under the GNU AGPL-3.0. Commercial licenses are available for organizations that can't use AGPL terms; contact Kenneth Brown.
