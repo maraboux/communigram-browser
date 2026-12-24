@@ -1,6 +1,6 @@
 # Communigram browser client
 
-The browser client for [Communigram](https://communigram-demo.drkmb.com/): a project view drawn as a communication matrix instead of a timeline.
+The browser client for [Communigram](https://demo.communigram.com/): a project view drawn as a communication matrix instead of a timeline.
 
 Rows are deliverables. Columns are the people, roles, and groups who produce them. A marker says how someone is involved. A line across a row is the conversation that produces that deliverable. An arrow from one row to the next is the handoff.
 
@@ -8,7 +8,7 @@ This repository is only that frontend. The original Communigram server is not pu
 
 ## Demo
 
-[communigram-demo.drkmb.com](https://communigram-demo.drkmb.com/) opens this client on a seeded project, Autonomous Sensor Platform R&D. The demo database resets daily at 04:00 CET, so edits made in the demo disappear at the next daily reset.
+[demo.communigram.com](https://demo.communigram.com/) opens this client on a seeded project, Autonomous Sensor Platform R&D. The demo database resets daily at 04:00 CET, so edits made in the demo disappear at the next daily reset.
 
 ## What the client does
 
